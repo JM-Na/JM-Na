@@ -1,45 +1,31 @@
 # 나종명
 
-**Java · Spring 백엔드 개발자**
+Java와 Spring으로 백엔드를 개발합니다. 스포츠 기록을 수집해 팀별로 제공하는 API와 게임 아이템 거래를 처리하는 서버를 만들었습니다. 그중에서도 여러 요청이 같은 데이터를 바꾸거나 실패한 작업을 다시 실행할 때 생기는 문제를 다뤘습니다.
 
-스포츠 데이터 조회, 회원 인증, 장비 강화 비용 계산, 게임 아이템 경매를 만들었습니다.
+## 주요 프로젝트
 
-`Java` · `Spring Boot` · `Spring Security` · `JPA` · `PostgreSQL` · `Docker`
+### [NewsToon](https://github.com/JM-Na/newstoon) · 뉴스를 네 컷 만화로 읽는 서비스
 
----
+여러 기사를 순서대로 만화로 만드는 과정에서 AI 응답 형식이 맞지 않아 작업이 실패했습니다. 배치를 다시 실행해도 같은 기사에서 막혔습니다. 그래서 이전 실행 기록을 확인해 응답 형식 때문에 실패한 기사는 건너뛰도록 바꿨습니다. 다음 기사가 네 컷 만화로 만들어져 게시되는지 확인하는 테스트도 추가했습니다.
 
-## 프로젝트
+[팀 개발 환경에 PostgreSQL을 연동](https://github.com/ssafy-16th-song-na/newstoon/commit/50d9997)했습니다. GitLab에서 `main` 브랜치 검증을 마치면 컨테이너 이미지를 ECR에 올리고 EC2에 배포하도록 구성했습니다.
 
-### 01. CREWS · 스포츠 팀 정보 서비스
+[배치 수정](https://github.com/ssafy-16th-song-na/newstoon/commit/98b4aa3) · [재실행 테스트](https://github.com/JM-Na/newstoon/blob/ecada4eef60b6a52b880f324a237d03193af56ee/backend/src/test/java/io/newstoon/batch/NewsToonCreateJobTest.java#L442-L456) · [배포 자동화](https://github.com/ssafy-16th-song-na/newstoon/commit/a2db0cc)
 
-- **주요 기능:** Sofascore API에서 축구 순위 데이터를 가져와 경기 수, 승·무·패, 승점을 저장합니다. 팀 ID로 저장된 성적을 조회할 수 있고, 회원은 응원하는 팀과 선수를 등록할 수 있습니다.
-- **기술 스택:** Java 17 · Spring Boot 3.2.0 · Spring Data JPA · MySQL · Spring Security · OAuth2 · JWT
+### [RPG Auction](https://github.com/JM-Na/rpg-auction-portfolio) · 게임 아이템 경매장
 
-[서버 저장소](https://github.com/JM-Na/crews_springserver) · [팀 성적 조회 구현](https://github.com/JM-Na/crews_springserver/commit/727731f)
+한 계정으로 두 경매에 동시에 입찰하면 두 요청이 같은 잔액을 보고 각각 승인될 수 있습니다. 그래서 입찰자의 지갑 행을 잠근 뒤 사용 가능한 잔액을 확인하고 입찰 금액을 예약했습니다. PostgreSQL에서 두 입찰 금액의 합이 잔액을 넘는 조건으로 테스트해 한 건만 승인되는 것을 확인했습니다.
 
-### 02. spring-auth · 로그인·토큰 인증 서버
+[입찰 처리 과정](https://github.com/JM-Na/rpg-auction-portfolio/blob/main/docs/bid-request-flow.md) · [통합 테스트](https://github.com/JM-Na/rpg-auction-portfolio/blob/main/src/test/java/com/example/rpgauction/bidding/BidServiceIntegrationTest.java) · [시연 화면](https://github.com/JM-Na/rpg-auction-portfolio/blob/main/docs/portfolio/auction-demo.md)
 
-- **주요 기능:** 아이디·비밀번호 로그인과 OAuth2 소셜 로그인, JWT 액세스·리프레시 토큰 발급, 액세스 토큰 갱신, 로그아웃, 사용자명·비밀번호 변경을 지원합니다. JWT는 내부 회원 ID로 계정을 식별합니다.
-- **기술 스택:** Java 21 · Spring Boot 3.5.6 · Spring Security · OAuth2 Client · JWT · Spring Data JPA · H2 / MySQL 드라이버
+### [CREWS](https://github.com/JM-Na/crews_springserver) · 응원하는 팀과 선수의 소식을 모아 보는 앱
 
-[저장소](https://github.com/JM-Na/spring-auth) · [JWT 식별 방식 변경](https://github.com/JM-Na/spring-auth/pull/7)
+다섯 명이 함께 만든 서비스에서 Spring 서버 전반을 맡았습니다. 외부 API에서 축구 순위표를 받아 팀별 경기 수와 승점 등을 저장하고, 팀 ID로 성적을 조회할 수 있게 만들었습니다. 다른 팀원이 개발한 분석 서버를 연동해 응원하는 팀의 뉴스와 여론을 앱에서 볼 수 있도록 했습니다. AWS에 배포한 뒤 팀에서 테스트했습니다.
 
-### 03. LoaCalc · 로스트아크 장비 강화 비용 계산기
+[팀 성적 저장과 조회](https://github.com/JM-Na/crews_springserver/commit/727731f) · [분석 서버 연동](https://github.com/JM-Na/crews_springserver/blob/master/src/main/java/com/team1/finalproject/feign/TestFeignClient.java) · [앱 화면](https://github.com/JM-Na/crews_react_native)
 
-- **주요 기능:** 캐릭터의 장비와 거래소 재료 가격을 조회하고, 강화 후보별 예상 비용과 공격력 상승률을 계산합니다. 결과 화면에서 비용, 상승률, 만 골드당 상승률을 비교할 수 있습니다.
-- **기술 스택:** Java 19 · Spring Boot 3.3.4 · Spring Cloud OpenFeign · Spring Data JPA · MySQL · Thymeleaf
+## 그 밖의 작업
 
-[저장소](https://github.com/JM-Na/LoaCalc) · [강화 비용 계산 수정](https://github.com/JM-Na/LoaCalc/commit/2ab88a5)
-
-### 04. SWEAT · 백엔드 서비스 배포 환경
-
-- **담당 범위:** FastAPI 서비스용 Dockerfile과 Jenkins의 이미지 빌드·푸시 단계를 구성했습니다. Kubernetes 매니페스트로 백엔드 서비스의 배포 설정과 서비스 포트를 관리했습니다.
-- **기술 스택:** Docker · Jenkins · Kubernetes · Argo CD
-
-### 05. RPG Auction · 게임 아이템 경매장
-
-- **주요 기능:** 장비를 강화 단계와 옵션으로 검색하고, 아이템을 경매에 등록하거나 Gold로 입찰할 수 있습니다. 서버는 입찰 금액을 예약하고, 마감 후 판매자에게 대금을 지급하고 낙찰자에게 아이템을 이전합니다.
-- **백엔드:** Java 21 · Spring Boot 4.1.2 · Spring WebFlux · Spring Security · R2DBC · PostgreSQL 17 · Flyway
-- **프론트엔드:** React · TypeScript · Vite
-
-[공개 저장소](https://github.com/JM-Na/rpg-auction-portfolio) · [시연 영상과 화면](https://github.com/JM-Na/rpg-auction-portfolio/blob/main/docs/portfolio/auction-demo.md)
+- **SWEAT** · GitHub 활동을 바탕으로 포트폴리오와 면접 질문을 만드는 서비스입니다. 네 명으로 구성된 팀에서 팀장과 인프라를 맡았습니다. Jenkins에서 컨테이너 이미지를 빌드해 저장소에 올리도록 구성하고, 카카오클라우드에 배포해 팀에서 테스트했습니다.
+- **[spring-auth](https://github.com/JM-Na/spring-auth)** · 로그인 이름을 바꾼 뒤에도 같은 계정을 식별할 수 있도록 [JWT에 내부 회원 ID를 사용했습니다](https://github.com/JM-Na/spring-auth/pull/7).
+- **[LoaCalc](https://github.com/JM-Na/LoaCalc)** · 로스트아크에서 어느 장비부터 강화할지 결정하기 위해 [단계별 예상 비용을 합산하고](https://github.com/JM-Na/LoaCalc/commit/2ab88a5) 1만 골드당 공격력 상승률을 비교했습니다.
