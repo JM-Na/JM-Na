@@ -18,11 +18,13 @@ SSAFY 1학기 최종 관통 프로젝트로 팀원 한 명과 함께 만들었�
 
 ### [RPG Auction](https://github.com/JM-Na/rpg-auction-portfolio) · 게임 아이템 경매장
 
-입찰 기능을 구현하면서 한 회원이 서로 다른 두 경매에 동시에 입찰하는 경우를 생각해 봤습니다. 각각의 입찰 금액은 잔액보다 적어도 두 금액을 합하면 잔액을 넘을 수 있습니다. 경매는 서로 달라도 입찰에 쓰는 지갑은 하나이기 때문에 경매별로 잠금을 걸어도 두 요청이 같은 잔액을 읽을 수 있습니다.
+개인 프로젝트로 장비 검색과 입찰, 낙찰 후 정산까지 구현했습니다. 입찰이 승인되면 그 금액을 지갑에 예약해 두고, 다른 사람이 더 높은 금액을 제시하면 예약을 풀어 줍니다.
 
-그래서 PostgreSQL에서 경매 행과 회원의 지갑 행을 차례로 잠근 뒤 잔액을 확인하도록 했습니다. 한쪽에서 입찰 금액을 예약하면 다른 쪽에서는 남은 잔액을 기준으로 입찰 가능 여부를 판단합니다. 두 입찰 금액의 합이 잔액을 넘는 조건에서 동시에 입찰했고, 한 건만 승인되는 것을 확인했습니다.
+한 사람이 두 경매에 동시에 입찰하면 어떻게 될지 생각해 봤습니다. 경매는 두 건이지만 지갑은 하나라서 경매별로만 잠금을 걸면 두 요청이 같은 잔액을 읽을 수 있습니다. 그래서 지갑 행도 잠근 뒤 잔액 확인과 입찰 금액 예약을 한 트랜잭션에서 처리했습니다. 두 금액을 합하면 잔액을 넘는 경우에는 한 건만 승인되는 것을 테스트로 확인했습니다.
 
-[입찰 처리 과정](https://github.com/JM-Na/rpg-auction-portfolio/blob/main/docs/bid-request-flow.md) · [동시 입찰 테스트](https://github.com/JM-Na/rpg-auction-portfolio/blob/b06e692f2a58a0612c7f13b16afea4769c1539d5/src/test/java/com/example/rpgauction/bidding/BidServiceIntegrationTest.java#L213-L232) · [시연 화면](https://github.com/JM-Na/rpg-auction-portfolio/blob/main/docs/portfolio/auction-demo.md)
+‘내 입찰 내역’은 여러 경매에 흩어진 한 회원의 입찰을 최신순으로 보여 줍니다. 그래서 회원 ID, 입찰 승인 시각, 입찰 ID 순으로 복합 인덱스를 추가했습니다. 로컬 PostgreSQL에 입찰 5만 건을 넣고 인덱스 적용 전후로 첫 페이지를 100회씩 조회해 보니 SQL 실행 시간의 중앙값이 1.354ms에서 0.031ms로 줄었습니다.
+
+[시연 화면](https://github.com/JM-Na/rpg-auction-portfolio/blob/main/docs/portfolio/auction-demo.md) · [입찰 처리 과정](https://github.com/JM-Na/rpg-auction-portfolio/blob/main/docs/bid-request-flow.md) · [동시 입찰 테스트](https://github.com/JM-Na/rpg-auction-portfolio/blob/main/src/test/java/com/example/rpgauction/bidding/BidServiceIntegrationTest.java#L213-L232) · [내 입찰 내역 SQL](https://github.com/JM-Na/rpg-auction-portfolio/blob/main/src/main/java/com/example/rpgauction/bidding/query/MyBidsQueryStore.java#L37-L56) · [조회 성능 검증](https://github.com/JM-Na/rpg-auction-portfolio#조회-성능)
 
 ### [CREWS](https://github.com/JM-Na/crews_springserver) · 응원하는 팀과 선수의 소식을 모아 보는 앱
 
