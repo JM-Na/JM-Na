@@ -8,13 +8,13 @@ Java와 Spring을 주로 사용하는 백엔드 개발자입니다.
 
 ### [NewsToon](https://github.com/JM-Na/newstoon) · 뉴스를 네 컷 만화로 읽는 서비스
 
-기사를 순서대로 만화로 만드는 배치 작업에서 예외 처리를 맡았습니다. AI가 정해진 형식과 다른 응답을 보내면 작업이 중단됐습니다. 문제는 배치를 다시 실행해도 같은 기사가 먼저 선택돼 다음 기사로 넘어가지 못한다는 점이었습니다.
+SSAFY 1학기 최종 관통 프로젝트로 팀원 한 명과 함께 만들었습니다. 저는 Spring Batch를 이용해 기사를 수집하고 네 컷 만화로 만들어 게시하는 과정을 구현했습니다.
 
-배치가 기사를 선택하기 전에 이전 실행 기록을 조회하고, 응답 형식 때문에 실패한 기사는 건너뛰도록 수정했습니다. 테스트에서는 같은 오류를 재현한 뒤 배치를 다시 실행해 다음 기사의 네 컷이 모두 생성되고 게시되는지 확인했습니다.
+그림은 한 컷씩 요청합니다. 응답이 오지 않더라도 외부 AI 서비스에서는 이미 그림을 만들고 있을 수 있어, 같은 컷을 바로 다시 요청하지 않도록 했습니다. 모의 서버에서 세 번째 컷의 응답을 늦춰 보니 배치를 새로 실행해도 추가 요청이 나가지 않았습니다. 관리자가 요청이 전달되지 않았다고 확인한 뒤 기존 작업을 재실행하자, 저장해 둔 앞의 두 컷은 그대로 쓰고 세 번째와 네 번째 컷만 요청했습니다.
 
-팀 개발 환경에는 PostgreSQL을 연동했습니다. GitLab CI에서 `main` 브랜치 검증을 마치면 컨테이너 이미지를 빌드해 ECR에 올리고 EC2에 배포하도록 구성했습니다.
+독자가 만화를 보다가 질문하면 해당 기사와 관련 자료에서 문단을 찾아 답변에 인용하는 기능도 구현했습니다. 기사가 수정돼 답의 근거가 되는 구절이 사라지면 해당 질문은 추천 목록에서 빠지도록 했습니다.
 
-[배치 수정](https://github.com/ssafy-16th-song-na/newstoon/commit/98b4aa3) · [재실행 테스트](https://github.com/JM-Na/newstoon/blob/ecada4eef60b6a52b880f324a237d03193af56ee/backend/src/test/java/io/newstoon/batch/NewsToonCreateJobTest.java#L442-L456) · [PostgreSQL 연동](https://github.com/ssafy-16th-song-na/newstoon/commit/50d9997) · [배포 자동화](https://github.com/ssafy-16th-song-na/newstoon/commit/a2db0cc)
+[배치 재실행](https://github.com/JM-Na/newstoon/commit/ab2175e98313620eaf3269bc721fd830bd4c710e) · [모의 서버 테스트](https://github.com/JM-Na/newstoon/blob/main/backend/src/test/java/io/newstoon/batch/NewsToonCreateJobTest.java#L595-L632) · [문단 검색](https://github.com/JM-Na/newstoon/blob/main/backend/src/main/java/io/newstoon/rag/PassageMapper.java#L40-L67) · [질문 추천 기준](https://github.com/JM-Na/newstoon/blob/main/backend/src/main/java/io/newstoon/rag/ChatSuggestions.java#L38-L54) · [배포 자동화](https://github.com/JM-Na/newstoon/commit/a2db0cc148e3ff0761f090d8f18a30a983db10aa)
 
 ### [RPG Auction](https://github.com/JM-Na/rpg-auction-portfolio) · 게임 아이템 경매장
 
